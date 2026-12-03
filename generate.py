@@ -297,13 +297,20 @@ def main():
     rows = 0
     with open(os.path.join(OUT, "feed.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["id", "image_link", "sale_price", "sale_price_effective_date", "custom_label_4"])
+        w.writerow(["id", "image_link", "additional_image_link", "sale_price", "sale_price_effective_date",
+                    "custom_label_3", "custom_label_4"])
         for p in products:
             if p["id"] in state and os.path.exists(os.path.join(IMG_DIR, p["id"] + ".jpg")):
                 sale = p.get("sale")
+                # Original product photos (main first) stay reachable as additional images 1, 2, ...
+                # so catalogue templates can show the real photos next to our designed image_link.
+                raw = [u.replace("https://wood-tech.gr", "https://www.wood-tech.gr") for u in p["images"]]
+                raw = list(dict.fromkeys(raw))
                 w.writerow([p["id"], f"{BASE_URL}/img/{p['id']}.jpg?v={state[p['id']]}",
+                            ",".join(raw),
                             f"{sale} EUR" if sale else "",
                             f"{PROMO['from']}/{PROMO['until']}" if sale else "",
+                            "photos_2" if len(raw) >= 2 else "photos_1",
                             PROMO["label"] if sale else ""])
                 rows += 1
     total = sum(os.path.getsize(os.path.join(IMG_DIR, f)) for f in os.listdir(IMG_DIR))
