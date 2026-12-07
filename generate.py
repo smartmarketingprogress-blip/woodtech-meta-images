@@ -18,7 +18,7 @@ BASE_URL = os.environ.get("BASE_URL", "https://smartmarketingprogress-blip.githu
 OUT = "site"
 IMG_DIR = os.path.join(OUT, "img")
 STATE = os.path.join(OUT, "state.json")
-TEMPLATE_VERSION = "v4"  # bump to force a full re-render after design changes
+TEMPLATE_VERSION = "v5"  # bump to force a full re-render after design changes
 
 # Promotion: products listed in this site category get a sale price and a badge.
 # The promo switches itself off after PROMO_UNTIL (Athens time) or when the category is empty.
@@ -227,7 +227,7 @@ def render(p):
     d.line((540, fy + 62, 600, fy + 62), fill=BG, width=4)
     d.line((570, fy + 42, 570, fy + 106), fill=BG, width=4)
     d.text((625, fy + 44), "ΔΩΡΕΑΝ ΜΕΤΑΦΟΡΙΚΑ", font=F_SMALL, fill=(255, 255, 255))
-    d.text((625, fy + 76), "ΑΠΟ 159€", font=F_BIG, fill=(255, 255, 255))
+    d.text((625, fy + 76), "ΑΠΟ 149€", font=F_BIG, fill=(255, 255, 255))
 
     mask = Image.new("L", (1000, 1000), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, 1000, 1000), 36, fill=255)
