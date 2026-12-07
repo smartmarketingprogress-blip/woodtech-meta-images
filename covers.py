@@ -1,6 +1,7 @@
 """Collect real lifestyle photos per room category for Christmas collage covers.
 Writes covers_out/<room>/<id>_<n>.jpg + covers_out/index.json + covers_out/categories.json"""
 import io, json, os, re, collections
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from PIL import Image
 from generate import FEED_URL, get, parse_feed
@@ -30,14 +31,11 @@ def main():
         os.makedirs(f"{OUT}/{room}", exist_ok=True)
         cands = [p for p in prods if re.search(rx, (p["category"] or "").lower())
                  and not re.search(r"εξωτ|κ[ήη]π|beach|παραλ|ξαπλ|ομπρ[εέ]λ|horeca|ho\.re\.ca", (p["category"] or "").lower())]
-        found = []
-        for p in cands:
-            if len(found) >= PER_ROOM:
-                break
-            for n, u in enumerate(p["images"][:4]):
+        def check(p):
+            for n, u in enumerate(p["images"][:3]):
                 u = u.replace("https://wood-tech.gr", "https://www.wood-tech.gr")
                 try:
-                    r = requests.get(u, timeout=20)
+                    r = requests.get(u, timeout=15)
                     im = Image.open(io.BytesIO(r.content)).convert("RGB")
                 except Exception:
                     continue
@@ -49,11 +47,13 @@ def main():
                     continue
                 fn = f"{room}/{p['id']}_{n}.jpg"
                 im.save(f"{OUT}/{fn}", quality=90)
-                found.append({"file": fn, "id": p["id"], "name": p["name"], "price": p["price"],
-                              "category": p["category"], "white": round(wr, 3), "size": [w, h]})
-                break
+                return {"file": fn, "id": p["id"], "name": p["name"], "price": p["price"],
+                        "category": p["category"], "white": round(wr, 3), "size": [w, h]}
+            return None
+        with ThreadPoolExecutor(16) as ex:
+            found = [x for x in ex.map(check, cands[:500]) if x][:PER_ROOM * 2]
         index[room] = {"candidates": len(cands), "photos": found}
-        print(room, len(cands), len(found))
+        print(room, len(cands), len(found), flush=True)
     json.dump(index, open(f"{OUT}/index.json", "w"), ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":
